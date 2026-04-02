@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de la Casa 🐱</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8F0;
+    --card-bg: #FFFFFF;
+    --text: #3D2C2E;
+    --text-light: #7A6365;
+    --accent-cats: #FF8C61;
+    --accent-cats-light: #FFF0E8;
+    --accent-doors: #6C8EBF;
+    --accent-doors-light: #E8F0FA;
+    --accent-lights: #F2C94C;
+    --accent-lights-light: #FFF9E6;
+    --accent-trash: #6BBF8A;
+    --accent-trash-light: #E8F8EE;
+    --accent-schedule: #B07CC6;
+    --accent-schedule-light: #F3E8F8;
+    --shadow: 0 2px 16px rgba(61,44,46,0.07);
+    --shadow-hover: 0 6px 24px rgba(61,44,46,0.12);
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #FF8C61 0%, #FFB088 50%, #F2C94C 100%);
+    padding: 48px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 30%, rgba(255,255,255,0.1) 0%, transparent 40%);
+    animation: float 8s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-2%, 2%) rotate(1deg); }
+  }
+
+  .hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: white;
+    position: relative;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    line-height: 1.3;
+  }
+
+  .hero .dates {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.9);
+    margin-top: 8px;
+    position: relative;
+    font-weight: 600;
+  }
+
+  .hero .cats-emoji {
+    font-size: 3rem;
+    position: relative;
+    display: block;
+    margin-bottom: 12px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 16px 16px 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+    scrollbar-width: none;
+  }
+
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .nav-tab {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    border-radius: 30px;
+    border: 2px solid transparent;
+    background: var(--card-bg);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-tab:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .nav-tab.active { transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  .nav-tab[data-section="cats"].active { background: var(--accent-cats-light); border-color: var(--accent-cats); color: var(--accent-cats); }
+  .nav-tab[data-section="doors"].active { background: var(--accent-doors-light); border-color: var(--accent-doors); color: var(--accent-doors); }
+  .nav-tab[data-section="lights"].active { background: var(--accent-lights-light); border-color: var(--accent-lights); color: #C5A623; }
+  .nav-tab[data-section="trash"].active { background: var(--accent-trash-light); border-color: var(--accent-trash); color: var(--accent-trash); }
+  .nav-tab[data-section="schedule"].active { background: var(--accent-schedule-light); border-color: var(--accent-schedule); color: var(--accent-schedule); }
+
+  .content { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.3s ease;
+    border-left: 4px solid transparent;
+  }
+
+  .card:hover { box-shadow: var(--shadow-hover); }
+
+  .card.cat-card { border-left-color: var(--accent-cats); }
+  .card.door-card { border-left-color: var(--accent-doors); }
+  .card.light-card { border-left-color: var(--accent-lights); }
+  .card.trash-card { border-left-color: var(--accent-trash); }
+  .card.schedule-card { border-left-color: var(--accent-schedule); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  .cat-card .card-icon { background: var(--accent-cats-light); }
+  .door-card .card-icon { background: var(--accent-doors-light); }
+  .light-card .card-icon { background: var(--accent-lights-light); }
+  .trash-card .card-icon { background: var(--accent-trash-light); }
+  .schedule-card .card-icon { background: var(--accent-schedule-light); }
+
+  .card-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+
+  .card-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-weight: 500;
+  }
+
+  .card p, .card li {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .card ul li {
+    padding: 6px 0;
+    padding-left: 24px;
+    position: relative;
+  }
+
+  .card ul li::before {
+    content: '•';
+    position: absolute;
+    left: 8px;
+    font-weight: 700;
+  }
+
+  .cat-card ul li::before { color: var(--accent-cats); }
+  .door-card ul li::before { color: var(--accent-doors); }
+  .light-card ul li::before { color: var(--accent-lights); }
+  .trash-card ul li::before { color: var(--accent-trash); }
+  .schedule-card ul li::before { color: var(--accent-schedule); }
+
+  .highlight-box {
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .highlight-warning {
+    background: #FFF3E0;
+    color: #E65100;
+    border: 1px solid #FFCC80;
+  }
+
+  .highlight-tip {
+    background: #E8F5E9;
+    color: #2E7D32;
+    border: 1px solid #A5D6A7;
+  }
+
+  .highlight-info {
+    background: #E3F2FD;
+    color: #1565C0;
+    border: 1px solid #90CAF9;
+  }
+
+  .time-badge {
+    display: inline-block;
+    background: var(--accent-schedule-light);
+    color: var(--accent-schedule);
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-right: 6px;
+  }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    margin: 8px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #F0EAEB;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .checklist-item:last-child { border-bottom: none; }
+
+  .check-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #D4CBCC;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    margin-top: 2px;
+  }
+
+  .checklist-item.checked .check-circle {
+    background: var(--accent-cats);
+    border-color: var(--accent-cats);
+  }
+
+  .checklist-item.checked .check-circle::after {
+    content: '✓';
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .checklist-item.checked .check-text {
+    text-decoration: line-through;
+    color: var(--text-light);
+  }
+
+  .check-text {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    transition: all 0.3s;
+  }
+
+  .emergency-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 12px 16px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 200;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent-cats);
+  }
+
+  .emergency-bar span { font-size: 1.2rem; }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, #E0D8D9, transparent);
+    margin: 6px 0;
+  }
+
+  @media (min-width: 500px) {
+    .hero h1 { font-size: 2.4rem; }
+    .content { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="cats-emoji">🐱🐱🐱</span>
+  <h1>Guía de la Casa</h1>
+  <div class="dates">📅 Viernes a Domingo</div>
+</div>
+
+<div class="nav-tabs" id="navTabs">
+  <button class="nav-tab active" data-section="schedule" onclick="showSection('schedule')">📋 Rutina</button>
+  <button class="nav-tab" data-section="cats" onclick="showSection('cats')">🐱 Gatos</button>
+  <button class="nav-tab" data-section="doors" onclick="showSection('doors')">🚪 Puertas</button>
+  <button class="nav-tab" data-section="lights" onclick="showSection('lights')">💡 Luces</button>
+  <button class="nav-tab" data-section="trash" onclick="showSection('trash')">🗑️ Basura</button>
+</div>
+
+<div class="content">
+
+  <!-- RUTINA DIARIA -->
+  <div class="section active" id="schedule">
+    <div class="section-title">📋 Rutina Diaria</div>
+
+    <div class="card schedule-card">
+      <div class="card-header">
+        <div class="card-icon">🌅</div>
+        <div>
+          <div class="card-title">Mañana</div>
+          <div class="card-subtitle">Al despertar</div>
+        </div>
+      </div>
+      <ul>
+        <li><span class="time-badge">Amanecer</span> Abrir puerta del lavadero</li>
+        <li>Abrir galería solo si ya hay gente despierta</li>
+        <li>Cambiar agua de los 3 recipientes (comida, galería, pasillo arriba)</li>
+        <li>Cambiar agua de los gatos de afuera</li>
+        <li>Revisar alimento seco, rellenar si está al ras</li>
+        <li>Limpiar areneros (cambiar piedritas completas)</li>
+      </ul>
+    </div>
+
+    <div class="card schedule-card">
+      <div class="card-header">
+        <div class="card-icon">☀️</div>
+        <div>
+          <div class="card-title">Media Mañana</div>
+          <div class="card-subtitle">~9:30 / 10:00</div>
+        </div>
+      </div>
+      <ul>
+        <li><span class="time-badge">9:30-10:00</span> Pollito de Mango (ver sección Gatos para el paso a paso)</li>
+      </ul>
+    </div>
+
+    <div class="card schedule-card">
+      <div class="card-header">
+        <div class="card-icon">🌇</div>
+        <div>
+          <div class="card-title">Tarde</div>
+          <div class="card-subtitle">~18:00 / 18:30</div>
+        </div>
+      </div>
+      <ul>
+        <li><span class="time-badge">18:00-18:30</span> Segundo pollito de Mango</li>
+        <li>Prender luz de la entrada al anochecer</li>
+        <li>Cerrar cortinas del living</li>
+        <li>Prender alguna luz interior</li>
+      </ul>
+    </div>
+
+    <div class="card schedule-card">
+      <div class="card-header">
+        <div class="card-icon">🌙</div>
+        <div>
+          <div class="card-title">Noche</div>
+          <div class="card-subtitle">~21:00</div>
+        </div>
+      </div>
+      <ul>
+        <li>Dejar alimento seco a Panterita y Oriana <strong>antes de las 21</strong> (separados si se cruzan)</li>
+        <li>Verificar que le quede comida a Panterita (vuelve de madrugada)</li>
+        <li><span class="time-badge">21:00</span> Alimento húmedo: 1 sobre + agua, revolver, separar en 3 partes iguales. Más líquido para Oreo y Budín.</li>
+        <li>Esperar que Oreo entre. Cerrar todo.</li>
+        <li>Si Oreo no vuelve → dejar puerta del lavadero abierta</li>
+        <li>Revisar seguros de puertita de mascotas (rojo y verde)</li>
+        <li>Verificar que haya un arenero adentro</li>
+        <li>Cerrar con llave puerta de entrada y galería</li>
+      </ul>
+      <div class="highlight-warning">⚠️ Nunca abrir puertas de noche. Se abren recién al amanecer.</div>
+    </div>
+  </div>
+
+  <!-- GATOS -->
+  <div class="section" id="cats">
+    <div class="section-title">🐱 Los Gatos</div>
+
+    <div class="card cat-card">
+      <div class="card-header">
+        <div class="card-icon">🧡</div>
+        <div>
+          <div class="card-title">Mango</div>
+          <div class="card-subtitle">Come pollito suplementario</div>
+        </div>
+      </div>
+      <p><strong>Señal de hambre:</strong> maúlla como bebé = quiere pollito.</p>
+      <div class="highlight-info">🍗 <strong>Paso a paso del pollito:</strong><br>
+        1. El tupper gris está en la heladera<br>
+        2. Servir ~3 cucharadas pulsudas<br>
+        3. Calentar a baño maría en el bowl de vidrio<br>
+        4. Solo temperatura ambiente (que NO quede caliente)<br>
+        5. <strong>Importante:</strong> pasar a un recipiente frío, porque si el vidrio está caliente no se acerca<br>
+      </div>
+      <ul>
+        <li><span class="time-badge">~9:30-10:00</span> Primera toma</li>
+        <li><span class="time-badge">~18:00-18:30</span> Segunda toma</li>
+      </ul>
+      <p style="margin-top: 8px;">Es el único que usa el arenero regularmente.</p>
+    </div>
+
+    <div class="card cat-card">
+      <div class="card-header">
+        <div class="card-icon">🖤</div>
+        <div>
+          <div class="card-title">Oreo</div>
+          <div class="card-subtitle">El explorador nocturno</div>
+        </div>
+      </div>
+      <ul>
+        <li>Sale de noche, hay que esperar que entre para cerrar</li>
+        <li>Si no vuelve → dejar puerta del lavadero abierta</li>
+        <li>En el húmedo de las 21: ponerle más líquido</li>
+      </ul>
+    </div>
+
+    <div class="card cat-card">
+      <div class="card-header">
+        <div class="card-icon">🍞</div>
+        <div>
+          <div class="card-title">Budín</div>
+          <div class="card-subtitle">El exigente</div>
+        </div>
+      </div>
+      <ul>
+        <li>Si el alimento seco está al ras, ponerle un poco de nuevo (sobre todo a él)</li>
+        <li>En el húmedo de las 21: ponerle más líquido</li>
+      </ul>
+    </div>
+
+    <div class="card cat-card">
+      <div class="card-header">
+        <div class="card-icon">🌿</div>
+        <div>
+          <div class="card-title">Panterita y Oriana</div>
+          <div class="card-subtitle">Gatos de afuera · Territoriales</div>
+        </div>
+      </div>
+      <ul>
+        <li>Dejar alimento seco <strong>antes de las 21</strong></li>
+        <li>Si se cruzan, separar: uno come al lado de la planta en la puerta, el otro en el garage</li>
+        <li>Verificar que le quede comida a Panterita (vuelve de madrugada)</li>
+        <li>Cambiarles el agua a diario</li>
+      </ul>
+    </div>
+
+    <div class="card cat-card">
+      <div class="card-header">
+        <div class="card-icon">🧹</div>
+        <div>
+          <div class="card-title">Alimento General y Areneros</div>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Alimento seco:</strong> siempre disponible para los 3. Si está al ras, rellenar.</li>
+        <li><strong>Agua:</strong> 3 recipientes en casa (comida, galería, pasillo arriba). Cambiar a diario.</li>
+        <li><strong>Húmedo (21 hs):</strong> 1 sobre + agua, revolver, dividir en 3. Más líquido para Oreo y Budín.</li>
+        <li><strong>Areneros:</strong> 2 (entrada bajo ventana + lavadero). Piedritas completas a diario. Si hacen del 2, sacar con bolsa de inmediato.</li>
+      </ul>
+      <div class="highlight-warning">⚠️ Al cerrar las puertas, revisar siempre que quede un arenero adentro.</div>
+    </div>
+  </div>
+
+  <!-- PUERTAS -->
+  <div class="section" id="doors">
+    <div class="section-title">🚪 Puertas</div>
+
+    <div class="card door-card">
+      <div class="card-header">
+        <div class="card-icon">🔐</div>
+        <div>
+          <div class="card-title">Regla General</div>
+        </div>
+      </div>
+      <p>Puertas de entrada y galería <strong>siempre cerradas con llave</strong> de noche y de día si no hay nadie.</p>
+      <div class="highlight-warning">⚠️ NUNCA abrir puertas de noche. Se abren recién al amanecer.</div>
+    </div>
+
+    <div class="card door-card">
+      <div class="card-header">
+        <div class="card-icon">🌙</div>
+        <div>
+          <div class="card-title">Cierre Nocturno</div>
+          <div class="card-subtitle">Cuando Oreo entra</div>
+        </div>
+      </div>
+      <ul>
+        <li>Se cierra todo cuando Oreo ya entró</li>
+        <li>Si Oreo no vuelve → dejar puerta del lavadero abierta</li>
+        <li>Revisar puertita de mascotas del lavadero: <strong>los 2 seguros (rojo y verde)</strong></li>
+        <li>Verificar que quede un arenero adentro</li>
+      </ul>
+    </div>
+
+    <div class="card door-card">
+      <div class="card-header">
+        <div class="card-icon">🌅</div>
+        <div>
+          <div class="card-title">Apertura por la Mañana</div>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Lavadero:</strong> abrir al amanecer</li>
+        <li><strong>Galería:</strong> solo si ya hay gente despierta dando vueltas</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- LUCES -->
+  <div class="section" id="lights">
+    <div class="section-title">💡 Luces</div>
+
+    <div class="card light-card">
+      <div class="card-header">
+        <div class="card-icon">🏠</div>
+        <div>
+          <div class="card-title">Luz de Entrada</div>
+        </div>
+      </div>
+      <ul>
+        <li>Prender apenas empieza a anochecer</li>
+        <li>Dejar prendida <strong>toda la noche</strong></li>
+        <li>Apagar al día siguiente</li>
+      </ul>
+    </div>
+
+    <div class="card light-card">
+      <div class="card-header">
+        <div class="card-icon">🛋️</div>
+        <div>
+          <div class="card-title">Interior</div>
+        </div>
+      </div>
+      <ul>
+        <li>Dejar alguna luz prendida adentro durante la noche</li>
+        <li>Cerrar las cortinas del living</li>
+      </ul>
+      <div class="highlight-tip">💡 Tip: también se puede dejar prendida la de la galería.</div>
+    </div>
+  </div>
+
+  <!-- BASURA -->
+  <div class="section" id="trash">
+    <div class="section-title">🗑️ Basura</div>
+
+    <div class="card trash-card">
+      <div class="card-header">
+        <div class="card-icon">♻️</div>
+        <div>
+          <div class="card-title">Este Finde</div>
+        </div>
+      </div>
+      <p>No sacar basura por ser <strong>feriado</strong>.</p>
+      <p style="margin-top: 8px;">Dejarla al lado del asador.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- CHECKLIST FLOTANTE -->
+<div class="emergency-bar" onclick="showSection('schedule')">
+  <span>📋</span> Tocá "Rutina" para el paso a paso diario
+</div>
+
+<script>
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector(`[data-section="${id}"]`).classList.add('active');
+    window.scrollTo({ top: document.querySelector('.nav-tabs').offsetTop - 10, behavior: 'smooth' });
+  }
+
+  // Checklist functionality
+  document.querySelectorAll('.checklist-item').forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('checked');
+    });
+  });
+</script>
+
+</body>
+</html>
